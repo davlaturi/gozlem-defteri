@@ -17,6 +17,9 @@
       <stop offset="0%" stop-color="#258555"/>
       <stop offset="100%" stop-color="#175938"/>
     </linearGradient>
+    <clipPath id="avClip">
+      <circle cx="222" cy="166" r="32"/>
+    </clipPath>
     <filter id="sh" x="-18%" y="-14%" width="136%" height="136%">
       <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#050A14" flood-opacity="0.45"/>
     </filter>
@@ -27,36 +30,40 @@
 
   <!-- Full-bleed background -->
   <rect width="512" height="512" fill="url(#bg)"/>
-
-  <!-- Subtle architectural grid glow -->
   <circle cx="256" cy="246" r="196" fill="#2A4278" opacity="0.16"/>
 
   <!-- Main Report / Notebook Emblem -->
   <g filter="url(#sh)">
-    <!-- Back page edge (depth) -->
     <rect x="134" y="106" width="244" height="306" rx="28" fill="#B8C4D8" opacity="0.32" transform="translate(10 10)"/>
-    <!-- Front page with folded top-right corner -->
     <path d="M156 98 H312 L374 160 V376 C374 391.5 361.5 404 346 404 H156 C140.5 404 128 391.5 128 376 V126 C128 110.5 140.5 98 156 98 Z" fill="url(#paper)"/>
-    <!-- Folded corner triangle -->
     <path d="M312 98 V142 C312 152 320 160 330 160 H374 Z" fill="#CFD8E6"/>
-    <!-- Crimson left binding / bookmark strip -->
     <path d="M156 98 H172 V404 H156 C140.5 404 128 391.5 128 376 V126 C128 110.5 140.5 98 156 98 Z" fill="url(#spine)"/>
   </g>
 
-  <!-- Crisp report header accent + structured progress lines -->
-  <rect x="196" y="148" width="88" height="14" rx="7" fill="#14213D"/>
-  <rect x="196" y="176" width="144" height="7" rx="3.5" fill="#B3261E" opacity="0.88"/>
-
-  <!-- Structured rows with mini progress indicators -->
-  <g fill="#B8C3D4">
-    <rect x="196" y="212" width="140" height="12" rx="6"/>
-    <rect x="196" y="246" width="118" height="12" rx="6"/>
-    <rect x="196" y="280" width="96" height="12" rx="6"/>
-    <rect x="196" y="314" width="76" height="12" rx="6"/>
+  <!-- Student Avatar Badge -->
+  <circle cx="222" cy="166" r="32" fill="#DCE4F2"/>
+  <g clip-path="url(#avClip)">
+    <!-- Head -->
+    <circle cx="222" cy="154" r="12.5" fill="#14213D"/>
+    <!-- Shoulders -->
+    <path d="M194 198 C196 179 208 171 222 171 C236 171 248 179 250 198 Z" fill="#14213D"/>
   </g>
-  <!-- Highlighted active progress bar -->
-  <rect x="196" y="212" width="86" height="12" rx="6" fill="#14213D" opacity="0.82"/>
-  <rect x="196" y="246" width="64" height="12" rx="6" fill="#14213D" opacity="0.58"/>
+  <circle cx="222" cy="166" r="32" fill="none" stroke="#C3CCD8" stroke-width="2.5"/>
+
+  <!-- Name / Header lines beside student avatar -->
+  <rect x="268" y="156" width="56" height="12" rx="6" fill="#14213D"/>
+  <rect x="268" y="178" width="44" height="8" rx="4" fill="#B3261E" opacity="0.9"/>
+
+  <!-- Divider + Structured progress rows -->
+  <rect x="192" y="214" width="150" height="3" rx="1.5" fill="#DCE4F2"/>
+  <g fill="#B8C3D4">
+    <rect x="192" y="234" width="144" height="12" rx="6"/>
+    <rect x="192" y="266" width="122" height="12" rx="6"/>
+    <rect x="192" y="298" width="98" height="12" rx="6"/>
+    <rect x="192" y="330" width="76" height="12" rx="6"/>
+  </g>
+  <rect x="192" y="234" width="90" height="12" rx="6" fill="#14213D" opacity="0.82"/>
+  <rect x="192" y="266" width="66" height="12" rx="6" fill="#14213D" opacity="0.58"/>
 
   <!-- Emerald Guidance Seal + Checkmark -->
   <g filter="url(#sh2)">

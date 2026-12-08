@@ -1,4 +1,4 @@
-const ONBELLEK = 'durum-gozlem-v3';
+const ONBELLEK = 'durum-gozlem-v4';
 const DOSYALAR = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
