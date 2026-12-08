@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#223766"/>
+      <stop offset="55%" stop-color="#14213D"/>
+      <stop offset="100%" stop-color="#0B1326"/>
+    </radialGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EDF1F7"/>
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D4352C"/>
+      <stop offset="100%" stop-color="#9E1C15"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#258555"/>
+      <stop offset="100%" stop-color="#175938"/>
+    </linearGradient>
+    <filter id="sh" x="-18%" y="-14%" width="136%" height="136%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#050A14" flood-opacity="0.45"/>
+    </filter>
+    <filter id="sh2" x="-22%" y="-18%" width="144%" height="144%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#050A14" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed background -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- Subtle architectural grid glow -->
+  <circle cx="256" cy="246" r="196" fill="#2A4278" opacity="0.16"/>
+
+  <!-- Main Report / Notebook Emblem -->
+  <g filter="url(#sh)">
+    <!-- Back page edge (depth) -->
+    <rect x="134" y="106" width="244" height="306" rx="28" fill="#B8C4D8" opacity="0.32" transform="translate(10 10)"/>
+    <!-- Front page with folded top-right corner -->
+    <path d="M156 98 H312 L374 160 V376 C374 391.5 361.5 404 346 404 H156 C140.5 404 128 391.5 128 376 V126 C128 110.5 140.5 98 156 98 Z" fill="url(#paper)"/>
+    <!-- Folded corner triangle -->
+    <path d="M312 98 V142 C312 152 320 160 330 160 H374 Z" fill="#CFD8E6"/>
+    <!-- Crimson left binding / bookmark strip -->
+    <path d="M156 98 H172 V404 H156 C140.5 404 128 391.5 128 376 V126 C128 110.5 140.5 98 156 98 Z" fill="url(#spine)"/>
+  </g>
+
+  <!-- Crisp report header accent + structured progress lines -->
+  <rect x="196" y="148" width="88" height="14" rx="7" fill="#14213D"/>
+  <rect x="196" y="176" width="144" height="7" rx="3.5" fill="#B3261E" opacity="0.88"/>
+
+  <!-- Structured rows with mini progress indicators -->
+  <g fill="#B8C3D4">
+    <rect x="196" y="212" width="140" height="12" rx="6"/>
+    <rect x="196" y="246" width="118" height="12" rx="6"/>
+    <rect x="196" y="280" width="96" height="12" rx="6"/>
+    <rect x="196" y="314" width="76" height="12" rx="6"/>
+  </g>
+  <!-- Highlighted active progress bar -->
+  <rect x="196" y="212" width="86" height="12" rx="6" fill="#14213D" opacity="0.82"/>
+  <rect x="196" y="246" width="64" height="12" rx="6" fill="#14213D" opacity="0.58"/>
+
+  <!-- Emerald Guidance Seal + Checkmark -->
+  <g filter="url(#sh2)">
+    <circle cx="348" cy="348" r="68" fill="#14213D"/>
+    <circle cx="348" cy="348" r="56" fill="url(#badge)"/>
+    <path d="M320 349 L339 368 L378 327" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
