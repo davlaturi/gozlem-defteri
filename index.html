@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14213D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Gözlem Defteri · Durum Raporu</title>
+<style>
+:root{--lac:#14213D;--lac2:#1C2C50;--kir:#B3261E;--kirZ:#FBEAE8;--yes:#1E6B45;--yesZ:#E6F3EC;
+ --sari:#8A5A00;--sariZ:#FCF1DC;--mavi:#1D4ED8;--maviZ:#E8F0FE;--yazi:#1F2937;--yazi2:#4B5565;--yazi3:#7A8496;
+ --cizgi:#E4E8EF;--cizgi2:#C3CCD8;--zemin:#F4F6FA;--kart:#FFFFFF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:var(--zemin);color:var(--yazi);
+ font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+/* üst bar */
+header{position:sticky;top:0;z-index:20;background:var(--lac);color:#fff;padding:12px 16px;
+ display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 10px rgba(20,33,61,.18)}
+header .bas{font-weight:700;font-size:16px;letter-spacing:.01em}
+header .alt{font-size:12px;color:rgba(255,255,255,.72)}
+.rozet{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;
+ background:rgba(255,255,255,.14);color:#fff;white-space:nowrap}
+.rozet.var{background:#B3261E}
+
+main{max-width:560px;margin:0 auto;padding:14px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:14px;margin-bottom:12px;
+ box-shadow:0 1px 3px rgba(20,33,61,.04)}
+.etiket{font-size:12px;font-weight:700;color:var(--yazi2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;
+ display:flex;align-items:center;justify-content:space-between}
+
+/* öğrenci arama ve seçim */
+.ara{width:100%;height:44px;padding:0 14px;border:1.5px solid var(--cizgi2);border-radius:10px;background:#fff;outline:none}
+.ara:focus{border-color:var(--lac)}
+.seciliOgr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;
+ background:#EEF2F7;border:1.5px solid var(--lac);margin-top:8px}
+.seciliOgr b{color:var(--lac);font-size:15px}
+.seciliOgr small{color:var(--yazi2);font-weight:600}
+.ogrListe{max-height:220px;overflow-y:auto;margin-top:8px;border:1px solid var(--cizgi);border-radius:10px;background:#fff}
+.ogrSatir{width:100%;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid var(--cizgi);background:#fff;
+ display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.ogrSatir:last-child{border-bottom:0}
+.ogrSatir:active{background:#EEF2F7}
+.ogrSatir .no{font-weight:700;color:var(--yazi2);font-variant-numeric:tabular-nums;min-width:44px}
+.ogrSatir .ad{flex:1;font-weight:500;color:var(--yazi)}
+.ogrSatir.tum{background:#F8FAFC;color:var(--lac);font-weight:600}
+
+/* tür düğmeleri */
+.turler{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.turDg{height:44px;border-radius:10px;border:1.5px solid var(--cizgi2);background:#fff;font-weight:600;font-size:14px;
+ display:flex;align-items:center;justify-content:center;gap:6px;transition:all .12s}
+.turDg.on[data-t=olumlu]{background:var(--yesZ);border-color:var(--yes);color:var(--yes)}
+.turDg.on[data-t=olumsuz]{background:var(--kirZ);border-color:var(--kir);color:var(--kir)}
+.turDg.on[data-t=basari]{background:var(--maviZ);border-color:var(--mavi);color:var(--mavi)}
+.turDg.on[data-t=gec]{background:var(--sariZ);border-color:var(--sari);color:var(--sari)}
+
+/* hızlı konu etiketleri */
+.cipler{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cip{padding:6px 11px;border-radius:999px;border:1px solid var(--cizgi2);background:#fff;font-size:12.5px;color:var(--yazi2)}
+.cip.on{background:var(--lac);border-color:var(--lac);color:#fff;font-weight:600}
+
+textarea{width:100%;min-height:92px;padding:11px 12px;border:1.5px solid var(--cizgi2);border-radius:10px;resize:vertical;outline:none}
+textarea:focus{border-color:var(--lac)}
+.satir2{display:flex;gap:8px;align-items:center;margin-top:8px}
+input[type=date],input[type=url],input[type=text]{height:42px;padding:0 12px;border:1.5px solid var(--cizgi2);border-radius:10px;background:#fff;outline:none}
+
+.dg{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 16px;border-radius:11px;
+ border:1.5px solid var(--cizgi2);background:#fff;color:var(--lac);font-weight:600;font-size:14.5px;width:100%}
+.dg.ana{background:var(--lac);border-color:var(--lac);color:#fff}
+.dg.yesil{background:var(--yes);border-color:var(--yes);color:#fff}
+.dg.kucuk{height:36px;padding:0 12px;font-size:13px;width:auto;border-radius:8px}
+.dg:active{transform:scale(.99)}
+.dg:disabled{opacity:.5}
+
+/* kayıt listesi */
+.notKart{padding:11px 12px;border:1px solid var(--cizgi);border-radius:11px;background:#fff;margin-bottom:8px}
+.notUst{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:12.5px}
+.notAd{font-weight:700;color:var(--lac)}
+.turRoz{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.turRoz.olumlu{background:var(--yesZ);color:var(--yes)}
+.turRoz.olumsuz{background:var(--kirZ);color:var(--kir)}
+.turRoz.basari{background:var(--maviZ);color:var(--mavi)}
+.turRoz.gec{background:var(--sariZ);color:var(--sari)}
+.notMetin{font-size:14px;color:var(--yazi);margin:4px 0 6px;word-break:break-word}
+.notAlt{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--yazi3)}
+.silDg{border:0;background:transparent;color:var(--kir);font-weight:600;padding:4px 6px}
+
+/* alt sekme çubuğu */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--cizgi);
+ display:grid;grid-template-columns:1fr 1fr;padding-bottom:env(safe-area-inset-bottom)}
+nav button{height:58px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:2px;font-size:12.5px;font-weight:600;color:var(--yazi3)}
+nav button.on{color:var(--lac)}
+
+.bildirim{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);
+ background:var(--lac);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;font-weight:500;
+ box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:50;max-width:92vw;text-align:center}
+.bildirim.hata{background:var(--kir)}
+.bildirim.yesil{background:var(--yes)}
+.bilgi{font-size:13px;color:var(--yazi2);line-height:1.45}
+.bos{text-align:center;padding:28px 12px;color:var(--yazi3);font-size:14px}
+.uyariKutu{background:var(--sariZ);color:var(--sari);border:1px solid #F3D9A4;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="bas">Gözlem Defteri</div>
+    <div class="alt" id="sinifBilgi">Sınıf yüklenmedi</div>
+  </div>
+  <div class="rozet" id="bekleyenRozet">0 bekliyor</div>
+</header>
+
+<main>
+  <!-- SEKME 1: NOT AL -->
+  <section id="sNot">
+    <div class="kart" id="kurKutu" hidden style="background:#EEF2F7;border-color:#14213D">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div class="bilgi" style="color:#14213D"><b>Ana ekrana kurun:</b> Okulda internetsiz tek dokunuşla açılır.</div>
+        <button type="button" class="dg ana kucuk" id="kurDg">Uygulamayı Kur</button>
+      </div>
+    </div>
+
+    <div class="uyariKutu" id="sinifYokUyari" hidden>
+      <div style="margin-bottom:8px">Henüz sınıf listesi yüklenmedi. Bilgisayardaki Durum Raporu uygulamasından <b>Telefon → Sınıf Listesi İndir (.json)</b> dosyasını seçerek bir kez yükleyin.</div>
+      <button type="button" class="dg ana kucuk" id="hizliListeDg">Sınıf Listesi Yükle (.json)</button>
+    </div>
+
+    <div class="kart">
+      <div class="etiket"><span>1. Öğrenci</span><span id="ogrSayi" style="font-weight:500"></span></div>
+      <input class="ara" id="ogrAra" type="search" placeholder="Ad, soyad veya okul no ara..." autocomplete="off">
+      <div class="seciliOgr" id="seciliKutu" hidden>
+        <div><b id="seciliAd"></b> <small id="seciliNo"></small></div>
+        <button class="dg kucuk" id="secimDegis" type="button">Değiştir</button>
+      </div>
+      <div class="ogrListe" id="ogrListe"></div>
+    </div>
+
+    <div class="kart">
+      <div class="etiket"><span>2. Gözlem Türü</span></div>
+      <div class="turler" id="turKutu">
+        <button type="button" class="turDg on" data-t="olumlu">Olumlu</button>
+        <button type="button" class="turDg" data-t="olumsuz">Olumsuz</button>
+        <button type="button" class="turDg" data-t="basari">Başarı / Etkinlik</button>
+        <button type="button" class="turDg" data-t="gec">Geç Kalma</button>
+      </div>
+      <div class="cipler" id="konuCipler"></div>
+    </div>
+
+    <div class="kart">
+      <div class="etiket"><span>3. Kısa Not</span><input type="date" id="tarih" style="height:32px;font-size:12.5px"></div>
+      <textarea id="metin" placeholder="Örn: Arkadaşına matematik sorularında yardımcı oldu. / Derste telefonla oynarken uyarıldı."></textarea>
+      <div style="margin-top:10px">
+        <button type="button" class="dg ana" id="kaydetDg">Gözlemi Kaydet</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEKME 2: DEFTER & AKTARIM -->
+  <section id="sDefter" hidden>
+    <div class="kart">
+      <div class="etiket"><span>Bilgisayara Aktar</span></div>
+      <div class="bilgi" style="margin-bottom:10px">
+        Veriler yalnızca bu telefonda saklanır. Bilgisayarla aynı Wi-Fi ağındayken tek tıkla gönderebilir ya da dosya olarak indirip Durum Raporu penceresine sürükleyebilirsiniz.
+      </div>
+      <div style="display:grid;gap:8px">
+        <button type="button" class="dg ana" id="paylasDg">Notları Paylaş / Gönder (.json)</button>
+        <button type="button" class="dg" id="jsonIndirDg">Not Dosyası İndir (.json)</button>
+        <button type="button" class="dg yesil" id="pcGonderDg" hidden>PC'ye Gönder (Aynı Wi-Fi)</button>
+      </div>
+      <details style="margin-top:10px">
+        <summary style="font-size:13px;color:var(--yazi2);cursor:pointer">Bağlantı adresi / Sınıf listesi ayarları</summary>
+        <div style="margin-top:8px;display:grid;gap:8px">
+          <input type="url" id="pcUrlGirdi" placeholder="http://192.168.x.x:8766/m?t=...">
+          <div style="display:flex;gap:8px">
+            <button type="button" class="dg kucuk" id="sinifCekDg" style="flex:1">PC'den Listeyi Güncelle</button>
+            <button type="button" class="dg kucuk" id="sinifDosyaDg" style="flex:1">Liste Dosyası Yükle</button>
+          </div>
+          <button type="button" class="dg kucuk" id="cevrimdisiIndirDg" hidden>Çevrimdışı Uygulama Dosyasını İndir</button>
+          <input type="file" id="sinifDosyaInput" accept=".json" hidden>
+        </div>
+      </details>
+    </div>
+
+    <div class="kart">
+      <div class="etiket">
+        <span>Kayıtlı Gözlemler (<span id="kayitSayi">0</span>)</span>
+        <select id="filtre" style="height:30px;border:1px solid var(--cizgi2);border-radius:8px;padding:0 8px;font-size:12.5px">
+          <option value="bekleyen">Gönderilmemişler</option>
+          <option value="tumu">Tümü</option>
+        </select>
+      </div>
+      <div id="notListe"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button type="button" class="on" id="tabNot">Not Al</button>
+  <button type="button" id="tabDefter">Defter & Aktarım</button>
+</nav>
+<div class="bildirim" id="bildirim" hidden></div>
+
+<script>
+const GOMULU = /*__GOMULU_SINIF__*/null;
+const LS_SINIF = 'dr_mobil_sinif_v1';
+const LS_NOTLAR = 'dr_mobil_notlar_v1';
+const LS_PCURL = 'dr_mobil_pcurl_v1';
+const TUR_AD = {olumlu:'Olumlu', olumsuz:'Olumsuz', basari:'Başarı', gec:'Geç Kalma'};
+const KONULAR = {
+  olumlu: [
+    ['derse_katilim','Derse katılım'], ['odev_sorumluluk','Sorumluluk / Ödev'],
+    ['arkadas_iletisim','Yardımlaşma'], ['ogretmen_iletisim','Saygılı iletişim'],
+    ['sosyal_etkinlik','Liderlik / Etkinlik']
+  ],
+  olumsuz: [
+    ['odev_sorumluluk','Ödev eksik'], ['arac_gerec','Araç-gereç eksik'],
+    ['telefon','Telefon'], ['dikkat','Dikkat / Konuşma'],
+    ['arkadas_iletisim','Arkadaş iletişimi'], ['ogretmen_iletisim','Öğretmen iletişimi'],
+    ['kilik_kiyafet','Kılık kıyafet'], ['kurallara_uyum','Kural ihlali'], ['devam','Devam / Kaçış']
+  ],
+  basari: [['sosyal_etkinlik','Etkinlik / Görev']],
+  gec: []
+};
+
+const $ = s => document.querySelector(s);
+const trKucuk = s => (s || '').replace(/I/g, 'ı').replace(/İ/g, 'i').toLowerCase();
+const kac = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const bugun = () => new Date().toISOString().slice(0, 10);
+const yeniId = () => 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+let SINIF = null;
+let NOTLAR = [];
+let SECILI = null; // {okul_no, ad}
+let TUR = 'olumlu';
+let ALAN = '';
+
+function bildir(msg, tur = '') {
+  const el = $('#bildirim');
+  el.textContent = msg;
+  el.className = 'bildirim' + (tur ? ' ' + tur : '');
+  el.hidden = false;
+  clearTimeout(bildir._t);
+  bildir._t = setTimeout(() => el.hidden = true, 2800);
+}
+
+function yukleDepo() {
+  try { SINIF = JSON.parse(localStorage.getItem(LS_SINIF) || 'null'); } catch {}
+  try { NOTLAR = JSON.parse(localStorage.getItem(LS_NOTLAR) || '[]'); } catch { NOTLAR = []; }
+  if (GOMULU && GOMULU.ogrenciler && GOMULU.ogrenciler.length) {
+    SINIF = GOMULU;
+    localStorage.setItem(LS_SINIF, JSON.stringify(SINIF));
+  }
+  const urlParam = new URLSearchParams(location.search).get('t');
+  if (urlParam && location.protocol === 'http:') {
+    const tam = location.origin + '/m?t=' + encodeURIComponent(urlParam);
+    localStorage.setItem(LS_PCURL, tam);
+    $('#cevrimdisiIndirDg').hidden = false;
+    $('#pcGonderDg').hidden = false;
+  } else if (GOMULU && GOMULU.pc_url) {
+    localStorage.setItem(LS_PCURL, GOMULU.pc_url);
+    $('#pcGonderDg').hidden = false;
+  } else if (location.protocol === 'http:' && localStorage.getItem(LS_PCURL)) {
+    $('#pcGonderDg').hidden = false;
+  }
+  $('#pcUrlGirdi').value = localStorage.getItem(LS_PCURL) || '';
+}
+
+function kaydetNotlar() {
+  localStorage.setItem(LS_NOTLAR, JSON.stringify(NOTLAR));
+  guncelleUst();
+  notListesiCiz();
+}
+
+function guncelleUst() {
+  const bek = NOTLAR.filter(x => !x.gonderildi).length;
+  const r = $('#bekleyenRozet');
+  r.textContent = bek ? `${bek} bekliyor` : 'Güncel';
+  r.className = 'rozet' + (bek ? ' var' : '');
+  $('#tabDefter').textContent = bek ? `Defter & Aktarım (${bek})` : 'Defter & Aktarım';
+  if (SINIF && SINIF.ogrenciler && SINIF.ogrenciler.length) {
+    $('#sinifBilgi').textContent = `${SINIF.sinif}/${SINIF.sube} · ${SINIF.okul || 'Durum Raporu'}`;
+    $('#ogrSayi').textContent = `${SINIF.ogrenciler.length} öğrenci`;
+    $('#sinifYokUyari').hidden = true;
+  } else {
+    $('#sinifBilgi').textContent = 'Sınıf listesi yok';
+    $('#sinifYokUyari').hidden = false;
+  }
+}
+
+function ogrListesiCiz() {
+  const liste = $('#ogrListe');
+  if (SECILI) { liste.hidden = true; return; }
+  liste.hidden = false;
+  if (!SINIF || !SINIF.ogrenciler) { liste.innerHTML = '<div class="bos">Öğrenci listesi henüz yüklenmedi.</div>'; return; }
+  const q = trKucuk($('#ogrAra').value.trim());
+  const eslesen = SINIF.ogrenciler.filter(o => !q || trKucuk(o.ad).includes(q) || String(o.okul_no).includes(q));
+  let html = '';
+  if (!q || 'tüm sınıf'.includes(q) || 'tum sinif'.includes(q)) {
+    html += `<button type="button" class="ogrSatir tum" data-no="*" data-ad="Tüm Sınıf"><span class="no">TÜM</span><span class="ad">Tüm Sınıf (Toplu Not)</span></button>`;
+  }
+  html += eslesen.map(o => `<button type="button" class="ogrSatir" data-no="${kac(o.okul_no)}" data-ad="${kac(o.ad)}"><span class="no">${kac(o.okul_no)}</span><span class="ad">${kac(o.ad)}</span></button>`).join('');
+  liste.innerHTML = html || '<div class="bos">Eşleşen öğrenci yok.</div>';
+  liste.querySelectorAll('.ogrSatir').forEach(b => b.onclick = () => {
+    SECILI = {okul_no: b.dataset.no, ad: b.dataset.ad};
+    $('#seciliAd').textContent = SECILI.ad;
+    $('#seciliNo').textContent = SECILI.okul_no === '*' ? '' : '#' + SECILI.okul_no;
+    $('#seciliKutu').hidden = false;
+    $('#ogrAra').value = '';
+    liste.hidden = true;
+    $('#metin').focus();
+  });
+}
+
+function cipleriCiz() {
+  const ks = KONULAR[TUR] || [];
+  $('#konuCipler').innerHTML = ks.map(([k, ad]) => `<button type="button" class="cip${ALAN === k ? ' on' : ''}" data-k="${k}">${kac(ad)}</button>`).join('');
+  $('#konuCipler').querySelectorAll('.cip').forEach(b => b.onclick = () => {
+    ALAN = (ALAN === b.dataset.k) ? '' : b.dataset.k;
+    cipleriCiz();
+  });
+  $('#metin').placeholder = TUR === 'gec'
+    ? 'İsteğe bağlı not (boş bırakılırsa "Okula geç kaldı." kaydedilir)'
+    : TUR === 'basari'
+    ? 'Örn: İlçe satranç turnuvasında 2. oldu / 10 Kasım töreninde görev aldı.'
+    : TUR === 'olumsuz'
+    ? 'Örn: Derste telefonla oynarken uyarıldı / Matematik defterini getirmedi.'
+    : 'Örn: Arkadaşına fizik konularında yardım etti / Derste çok aktifti.';
+}
+
+function notListesiCiz() {
+  const f = $('#filtre').value;
+  const goster = (f === 'bekleyen' ? NOTLAR.filter(x => !x.gonderildi) : NOTLAR).slice().reverse();
+  $('#kayitSayi').textContent = goster.length;
+  const kutu = $('#notListe');
+  if (!goster.length) {
+    kutu.innerHTML = `<div class="bos">${f === 'bekleyen' ? 'Gönderilmeyi bekleyen gözlem yok.' : 'Henüz gözlem kaydedilmedi.'}</div>`;
+    return;
+  }
+  kutu.innerHTML = goster.map(n => `
+    <div class="notKart">
+      <div class="notUst">
+        <span class="notAd">${kac(n.ogrenci_ad || n.okul_no)}</span>
+        <span class="turRoz ${kac(n.tur)}">${kac(TUR_AD[n.tur] || n.tur)}</span>
+      </div>
+      <div class="notMetin">${kac(n.metin)}</div>
+      <div class="notAlt">
+        <span>${kac(n.tarih)} · ${n.gonderildi ? 'PC’ye aktarıldı' : 'Bekliyor'}</span>
+        <button type="button" class="silDg" data-id="${kac(n.id)}">Sil</button>
+      </div>
+    </div>`).join('');
+  kutu.querySelectorAll('.silDg').forEach(b => b.onclick = () => {
+    NOTLAR = NOTLAR.filter(x => x.id !== b.dataset.id);
+    kaydetNotlar();
+    bildir('Gözlem silindi.');
+  });
+}
+
+function pcApiBilgi() {
+  const ham = ($('#pcUrlGirdi').value || localStorage.getItem(LS_PCURL) || '').trim();
+  if (!ham) return null;
+  try {
+    const u = new URL(ham);
+    const t = u.searchParams.get('t') || '';
+    return {origin: u.origin, token: t};
+  } catch { return null; }
+}
+
+async function pcyeGonder() {
+  const bekleyen = NOTLAR.filter(x => !x.gonderildi);
+  if (!bekleyen.length) return bildir('Gönderilecek yeni gözlem yok.');
+  const info = pcApiBilgi();
+  if (!info || !info.token) return bildir('PC bağlantısı yok. Bilgisayardan QR okutun veya dosya indirin.', 'hata');
+  localStorage.setItem(LS_PCURL, $('#pcUrlGirdi').value.trim());
+  const dg = $('#pcGonderDg'); dg.disabled = true; dg.textContent = 'Gönderiliyor...';
+  try {
+    const r = await fetch(`${info.origin}/api/mobil/gonder?t=${encodeURIComponent(info.token)}`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({surum: 1, sinif: SINIF?.sinif || '', sube: SINIF?.sube || '', gozlemler: bekleyen})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.hata || 'Aktarım başarısız.');
+    const gonderilen = new Set(bekleyen.map(x => x.id));
+    NOTLAR.forEach(x => { if (gonderilen.has(x.id)) x.gonderildi = true; });
+    kaydetNotlar();
+    bildir(`${d.eklenen} gözlem PC'ye aktarıldı${d.atlanan ? ` (${d.atlanan} zaten vardı)` : ''}.`, 'yesil');
+  } catch (e) {
+    bildir(e.message || 'PC\'ye ulaşılamadı. Aynı Wi-Fi\'da olduğunuzdan emin olun veya .json indirin.', 'hata');
+  } finally {
+    dg.disabled = false; dg.textContent = "PC'ye Gönder (Aynı Wi-Fi)";
+  }
+}
+
+function paketOlustur() {
+  const liste = NOTLAR.filter(x => !x.gonderildi);
+  const hedef = liste.length ? liste : NOTLAR;
+  if (!hedef.length) { bildir('Aktarılacak gözlem yok.', 'hata'); return null; }
+  const paket = {surum: 1, sinif: SINIF?.sinif || '', sube: SINIF?.sube || '', tarih: bugun(), gozlemler: hedef};
+  const ad = `gozlemler_${SINIF?.sinif || 'sinif'}-${SINIF?.sube || ''}_${bugun()}.json`;
+  return {hedef, ad, metin: JSON.stringify(paket, null, 2)};
+}
+
+function jsonIndir() {
+  const p = paketOlustur(); if (!p) return;
+  const blob = new Blob([p.metin], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = p.ad;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  bildir(`${p.hedef.length} gözlem dosya olarak indirildi.`, 'yesil');
+}
+
+async function jsonPaylas() {
+  const p = paketOlustur(); if (!p) return;
+  try {
+    const dosya = new File([p.metin], p.ad, {type: 'application/json'});
+    if (navigator.canShare && navigator.canShare({files: [dosya]})) {
+      await navigator.share({title: 'Gözlem Notları', text: `${p.hedef.length} gözlem kaydı`, files: [dosya]});
+      bildir('Paylaşım tamamlandı.', 'yesil');
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  jsonIndir();
+}
+
+/* olaylar */
+$('#tarih').value = bugun();
+$('#ogrAra').oninput = () => ogrListesiCiz();
+$('#secimDegis').onclick = () => { SECILI = null; $('#seciliKutu').hidden = true; ogrListesiCiz(); $('#ogrAra').focus(); };
+$('#turKutu').querySelectorAll('.turDg').forEach(b => b.onclick = () => {
+  TUR = b.dataset.t; ALAN = '';
+  $('#turKutu').querySelectorAll('.turDg').forEach(x => x.classList.toggle('on', x === b));
+  cipleriCiz();
+});
+$('#kaydetDg').onclick = () => {
+  if (!SECILI) return bildir('Önce bir öğrenci seçin.', 'hata');
+  let metin = $('#metin').value.trim();
+  if (!metin) {
+    if (TUR === 'gec') metin = 'Okula geç kaldı.';
+    else return bildir('Kısa bir gözlem notu yazın.', 'hata');
+  }
+  NOTLAR.push({
+    id: yeniId(), okul_no: SECILI.okul_no, ogrenci_ad: SECILI.ad,
+    tarih: $('#tarih').value || bugun(), tur: TUR, alan: ALAN, metin, kaynak: 'telefon', gonderildi: false
+  });
+  kaydetNotlar();
+  $('#metin').value = ''; ALAN = ''; cipleriCiz();
+  bildir(`${SECILI.ad} için gözlem kaydedildi.`, 'yesil');
+};
+
+$('#tabNot').onclick = () => { $('#sNot').hidden = false; $('#sDefter').hidden = true; $('#tabNot').classList.add('on'); $('#tabDefter').classList.remove('on'); };
+$('#tabDefter').onclick = () => { $('#sNot').hidden = true; $('#sDefter').hidden = false; $('#tabDefter').classList.add('on'); $('#tabNot').classList.remove('on'); notListesiCiz(); };
+$('#filtre').onchange = () => notListesiCiz();
+$('#pcGonderDg').onclick = () => pcyeGonder();
+$('#jsonIndirDg').onclick = () => jsonIndir();
+$('#paylasDg').onclick = () => jsonPaylas();
+$('#hizliListeDg').onclick = () => $('#sinifDosyaInput').click();
+let kurOlayi = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); kurOlayi = e; $('#kurKutu').hidden = false;
+});
+$('#kurDg').onclick = async () => {
+  if (!kurOlayi) return;
+  kurOlayi.prompt();
+  const s = await kurOlayi.userChoice;
+  if (s && s.outcome === 'accepted') { $('#kurKutu').hidden = true; bildir('Uygulama ana ekrana eklendi.', 'yesil'); }
+  kurOlayi = null;
+};
+window.addEventListener('appinstalled', () => { $('#kurKutu').hidden = true; });
+$('#cevrimdisiIndirDg').onclick = () => {
+  const info = pcApiBilgi();
+  if (!info) return;
+  location.href = `${info.origin}/api/mobil/indir?t=${encodeURIComponent(info.token)}`;
+};
+$('#sinifCekDg').onclick = async () => {
+  const info = pcApiBilgi();
+  if (!info || !info.token) return bildir('Geçerli bir PC bağlantı adresi girin.', 'hata');
+  localStorage.setItem(LS_PCURL, $('#pcUrlGirdi').value.trim());
+  try {
+    const r = await fetch(`${info.origin}/api/mobil/sinif?t=${encodeURIComponent(info.token)}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.hata || 'Liste alınamadı.');
+    SINIF = d; localStorage.setItem(LS_SINIF, JSON.stringify(SINIF));
+    guncelleUst(); ogrListesiCiz(); bildir('Sınıf listesi güncellendi.', 'yesil');
+  } catch (e) { bildir(e.message || 'Bağlantı kurulamadı.', 'hata'); }
+};
+$('#sinifDosyaDg').onclick = () => $('#sinifDosyaInput').click();
+$('#sinifDosyaInput').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.ogrenciler)) throw new Error('Geçerli sınıf listesi değil.');
+    SINIF = d; localStorage.setItem(LS_SINIF, JSON.stringify(SINIF));
+    guncelleUst(); ogrListesiCiz(); bildir('Sınıf listesi yüklendi.', 'yesil');
+  } catch (err) { bildir(err.message, 'hata'); }
+  e.target.value = '';
+};
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+yukleDepo();
+guncelleUst();
+ogrListesiCiz();
+cipleriCiz();
+notListesiCiz();
+</script>
+</body>
+</html>
